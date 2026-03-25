@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="GIG Insurance Portal - Interactive journey maps for Broker, Admin, Travel and Motor insurance flows">
+  <title>GIG Insurance Portal - Journey Maps</title>
+</head>
+<body>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
+      --color-background-primary: #ffffff;
+      --color-background-secondary: #f8f9fc;
+      --color-text-primary: #1a1a2e;
+      --color-text-secondary: #64748b;
+      --color-text-tertiary: #94a3b8;
+      --color-border-primary: #e2e8f0;
+      --color-border-secondary: #cbd5e1;
+      --color-border-tertiary: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    .w {
+      font-family: var(--font-sans);
+      padding: 4px 0 24px
+    }
+
+    .tabs {
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      background: var(--color-background-secondary);
+      border-radius: 10px;
+      border: 0.5px solid var(--color-border-tertiary);
+      margin-bottom: 16px
+    }
+
+    .tab {
+      flex: 1;
+      padding: 7px 6px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 400;
+      cursor: pointer;
+      color: var(--color-text-secondary);
+      text-align: center;
+      transition: all .12s;
+      line-height: 1.3
+    }
+
+    .tab.on {
+      background: var(--color-background-primary);
+      color: var(--color-text-primary);
+      font-weight: 500;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, .06)
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 20px
+    }
+
+    .stat {
+      background: var(--color-background-secondary);
+      border-radius: 8px;
+      padding: 10px 12px
+    }
+
+    .sn {
+      font-size: 22px;
+      font-weight: 500;
+      font-family: var(--font-mono);
+      line-height: 1;
+      color: var(--color-text-primary)
+    }
+
+    .sl {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      margin-top: 2px
+    }
+
+    .jc {
+      display: none
+    }
+
+    .jc.on {
+      display: block
+    }
+
+    .jchdr {
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 0.5px solid var(--color-border-tertiary)
+    }
+
+    .jctitle {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      margin-bottom: 3px
+    }
+
+    .jcsub {
+      font-size: 12px;
+      color: var(--color-text-secondary)
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 10px
+    }
+
+    .leg {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--color-text-secondary)
+    }
+
+    .leg-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .leg-dash {
+      width: 14px;
+      height: 0;
+      border-bottom: 1.5px dashed var(--color-border-secondary);
+      flex-shrink: 0
+    }
+
+    .leg-dot2 {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1.5px dotted var(--color-border-secondary)
+    }
+
+    .jscroll {
+      overflow-x: auto;
+      padding: 2px;
+      margin: 0 -2px
+    }
+
+    .jscroll::-webkit-scrollbar {
+      height: 3px
+    }
+
+    .jscroll::-webkit-scrollbar-thumb {
+      background: var(--color-border-secondary);
+      border-radius: 2px
+    }
+
+    .jmap {
+      display: flex;
+      align-items: flex-start;
+      min-width: max-content;
+      padding-bottom: 8px
+    }
+
+    .ph {
+      width: 168px;
+      flex-shrink: 0
+    }
+
+    .ph-hdr {
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px;
+      margin-bottom: 10px;
+      gap: 7px
+    }
+
+    .ph-num {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 500;
+      flex-shrink: 0;
+      color: #fff
+    }
+
+    .ph-name {
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis
+    }
+
+    .ph-body {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .arrcol {
+      width: 28px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: 50px
+    }
+
+    .arr {
+      display: flex;
+      align-items: center
+    }
+
+    .arrl {
+      width: 16px;
+      height: 1px;
+      background: var(--color-border-secondary)
+    }
+
+    .arrh {
+      width: 0;
+      height: 0;
+      border-top: 3px solid transparent;
+      border-bottom: 3px solid transparent;
+      border-left: 5px solid var(--color-border-secondary)
+    }
+
+    .nd {
+      border-radius: 8px;
+      border: 0.5px solid var(--color-border-tertiary);
+      background: var(--color-background-primary);
+      padding: 9px 10px;
+      cursor: pointer;
+      transition: border-color .12s, background .12s
+    }
+
+    .nd:hover {
+      border-color: var(--color-border-secondary);
+      background: var(--color-background-secondary)
+    }
+
+    .nd.sel {
+      border: 1.5px solid #19058C !important
+    }
+
+    .nd.dec {
+      background: var(--color-background-secondary);
+      border-style: dashed
+    }
+
+    .nd.tpt {
+      background: var(--color-background-secondary);
+      border-style: dotted;
+      border-color: var(--color-border-secondary)
+    }
+
+    .nd.suc {
+      border-color: #6BCABA !important;
+      background: rgba(107, 202, 186, .05)
+    }
+
+    .nd.blk {
+      border-color: #FF7366 !important;
+      background: rgba(255, 115, 102, .04)
+    }
+
+    .act {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 500;
+      margin-bottom: 6px
+    }
+
+    .adot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .nid {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--color-text-tertiary);
+      margin-bottom: 2px;
+      letter-spacing: .3px
+    }
+
+    .nlbl {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+      line-height: 1.3;
+      margin-bottom: 3px
+    }
+
+    .ndesc {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      line-height: 1.4
+    }
+
+    .tp {
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 0.5px solid var(--color-border-tertiary);
+      font-size: 10px;
+      color: var(--color-text-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 5px
+    }
+
+    .tpdot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0
+    }
+
+    .vc {
+      display: flex;
+      justify-content: center;
+      height: 8px
+    }
+
+    .vcl {
+      width: 1px;
+      height: 8px;
+      background: var(--color-border-tertiary)
+    }
+
+    .dp-wrap {
+      margin-top: 20px
+    }
+
+    .dp {
+      border-radius: 12px;
+      border: 0.5px solid var(--color-border-tertiary);
+      background: var(--color-background-primary);
+      padding: 16px;
+      display: none;
+      animation: dpIn .2s ease
+    }
+
+    @keyframes dpIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    .dp.open {
+      display: block
+    }
+
+    .dp-hdr {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 0.5px solid var(--color-border-tertiary)
+    }
+
+    .dpt {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text-primary)
+    }
+
+    .dps {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      margin-top: 3px
+    }
+
+    .dpx {
+      cursor: pointer;
+      font-size: 18px;
+      color: var(--color-text-tertiary);
+      background: none;
+      border: none;
+      padding: 0 2px;
+      line-height: 1
+    }
+
+    .dp-g {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px
+    }
+
+    .dp-lbl {
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--color-text-tertiary);
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      margin-bottom: 8px
+    }
+
+    .dp-i {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      margin-bottom: 5px;
+      font-size: 12px;
+      color: var(--color-text-primary);
+      line-height: 1.4
+    }
+
+    .dp-i::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px;
+      background: var(--color-border-secondary)
+    }
+
+    .goal-block {
+      font-size: 12px;
+      color: var(--color-text-primary);
+      line-height: 1.6;
+      padding: 8px 12px;
+      border-radius: 6px;
+      background: var(--color-background-secondary);
+      border-left: 3px solid;
+      margin-bottom: 10px
+    }
+  </style>
+  <div class="container" style="background-color: var(--color-background-primary); padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); margin: 20px; width: 95%; height: 95%; overflow: auto; ">
+    <div class="w">
+      <div class="tabs">
+        <div class="tab on" onclick="setJ('broker',this)">Broker journey</div>
+        <div class="tab" onclick="setJ('admin',this)">Admin journey</div>
+        <div class="tab" onclick="setJ('travel',this)">Travel flow</div>
+      <div class="tab" onclick="setJ('motor',this)">Motor flow</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="sn" id="sn1">12</div>
+        <div class="sl">Screens in journey</div>
+      </div>
+      <div class="stat">
+        <div class="sn" id="sn2">5</div>
+        <div class="sl">Journey phases</div>
+      </div>
+      <div class="stat">
+        <div class="sn" id="sn3">4</div>
+        <div class="sl">Decision points</div>
+      </div>
+      <div class="stat">
+        <div class="sn" id="sn4">6</div>
+        <div class="sl">Touch points</div>
+      </div>
+    </div>
+
+    <div class="jc on" id="jc-broker">
+      <div class="jchdr">
+        <div class="jctitle">Broker & agent complete journey</div>
+        <div class="jcsub">From invitation received to active policy management — the full broker experience</div>
+        <div class="legend">
+          <div class="leg">
+            <div class="leg-dot" style="background:#19058C"></div>Admin action
+          </div>
+          <div class="leg">
+            <div class="leg-dot" style="background:#D28C64"></div>Broker action
+          </div>
+          <div class="leg">
+            <div class="leg-dot" style="background:#6BCABA"></div>System action
+          </div>
+          <div class="leg">
+            <div class="leg-dash"></div>Decision point
+          </div>
+          <div class="leg">
+            <div class="leg-dot2"></div>Touch point
+          </div>
+        </div>
+      </div>
+      <div class="jscroll">
+        <div class="jmap" id="jmap-broker"></div>
+      </div>
+    </div>
+
+    <div class="jc" id="jc-admin">
+      <div class="jchdr">
+        <div class="jctitle">Admin portal journey</div>
+        <div class="jcsub">GIG employees — from authentication to broker management and policy oversight</div>
+        <div class="legend">
+          <div class="leg">
+            <div class="leg-dot" style="background:#19058C"></div>Admin action
+          </div>
+          <div class="leg">
+            <div class="leg-dot" style="background:#6BCABA"></div>System action
+          </div>
+          <div class="leg">
+            <div class="leg-dot" style="background:#1F0F4D"></div>GIG review
+          </div>
+          <div class="leg">
+            <div class="leg-dash"></div>Decision point
+          </div>
+          <div class="leg">
+            <div class="leg-dot2"></div>Touch point
+          </div>
+        </div>
+      </div>
+      <div class="jscroll">
+        <div class="jmap" id="jmap-admin"></div>
+      </div>
+    </div>
+
+    <div class="jc" id="jc-travel">
+      <div class="jchdr">
+        <div class="jctitle">Travel insurance issuance flow</div>
+        <div class="jcsub">5 steps from trip selection to confirmed policy + dual email notifications to GIG and
+          customer</div>
+        <div class="legend">
+          <div class="leg">
+            <div class="leg-dot" style="background:#D28C64"></div>Broker action
+          </div>
+          <div class="leg">
+            <div class="leg-dot" style="background:#6BCABA"></div>System action
+          </div>
+          <div class="leg">
+            <div class="leg-dash"></div>Validation / decision
+          </div>
+          <div class="leg">
+            <div class="leg-dot2"></div>Email touch point
+          </div>
+        </div>
+      </div>
+      <div class="jscroll">
+        <div class="jmap" id="jmap-travel"></div>
+      </div>
+    </div>
+
+    <div class="jc" id="jc-motor">
+      <div class="jchdr">
+        <div class="jctitle">Motor insurance issuance flow</div>
+        <div class="jcsub">8 steps from vehicle upload and OCR to GIG video approval and policy confirmation</div>
+        <div class="legend">
+          <div class="leg">
+            <div class="leg-dot" style="background:#D28C64"></div>Broker action
+          </div>
+          <div class="leg">
+            <div class="leg-dot" style="background:#6BCABA"></div>System / auto
+          </div>
+          <div class="leg">
+            <div class="leg-dot" style="background:#1F0F4D"></div>GIG review
+          </div>
+          <div class="leg">
+            <div class="leg-dash"></div>Blocking rule check
+          </div>
+          <div class="leg">
+            <div class="leg-dot2"></div>Touch point
+          </div>
+        </div>
+      </div>
+      <div class="jscroll">
+        <div class="jmap" id="jmap-motor"></div>
+      </div>
+    </div>
+
+    <div class="dp-wrap">
+      <div class="dp" id="dp">
+        <div class="dp-hdr">
+          <div>
+            <div class="dpt" id="dpt"></div>
+            <div class="dps" id="dps"></div>
+          </div>
+          <button class="dpx" onclick="closeDP()">×</button>
+        </div>
+        <div class="dp-g" id="dpg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+  <script>
+    const C = { ind: '#19058C', rg: '#D28C64', sea: '#6BCABA', sun: '#FF7366', oce: '#8094E6', deep: '#1F0F4D' };
+
+    const PC = [
+      { bg: 'rgba(25,5,140,.08)', nb: C.ind, tc: C.ind },
+      { bg: 'rgba(128,148,230,.1)', nb: C.oce, tc: '#2E44A8' },
+      { bg: 'rgba(210,140,100,.1)', nb: C.rg, tc: '#9D5C38' },
+      { bg: 'rgba(107,202,186,.1)', nb: C.sea, tc: '#027A63' },
+      { bg: 'rgba(31,15,77,.08)', nb: C.deep, tc: C.deep },
+      { bg: 'rgba(255,115,102,.08)', nb: C.sun, tc: '#C73C2F' },
+      { bg: 'rgba(25,5,140,.08)', nb: C.ind, tc: C.ind },
+      { bg: 'rgba(107,202,186,.1)', nb: C.sea, tc: '#027A63' },
+    ];
+
+    const AC = {
+      admin: { bg: 'rgba(25,5,140,.08)', tc: '#19058C', dc: C.ind, lb: 'Admin' },
+      broker: { bg: 'rgba(210,140,100,.1)', tc: '#9D5C38', dc: C.rg, lb: 'Broker' },
+      system: { bg: 'rgba(107,202,186,.1)', tc: '#027A63', dc: C.sea, lb: 'System' },
+      gig: { bg: 'rgba(31,15,77,.08)', tc: '#1F0F4D', dc: C.deep, lb: 'GIG review' },
+    };
+
+    const JD = {
+      broker: {
+        stats: [12, 5, 4, 6],
+        phases: [
+          {
+            label: 'Onboarding', nodes: [
+              { id: 'A4d', lbl: 'Invitation sent', desc: 'Admin configures license, LOBs, then sends email invite to broker', actor: 'admin', type: 'tpt', tp: { c: C.ind, lb: 'Invitation email' }, goal: 'Admin onboards the broker into the portal before they can log in', elems: ['Broker summary card', 'Bilingual email preview EN/AR', '72hr link expiry warning', 'Re-invite deactivation logic'], cov: ['Send Invitation spec', 'Invitation Message template', 'Admin A4d screen'] },
+              { id: 'Email', lbl: 'Broker receives invite', desc: 'Temporary credentials + portal link delivered — valid 72 hours', actor: 'system', type: 'tpt', tp: { c: C.sea, lb: 'Email touch point' }, goal: 'Broker gets their access credentials and portal link', elems: ['Username (broker email)', 'Temporary password (auto-generated)', '72-hour validity window', 'Portal access link'], cov: ['Invitation Message (Email) spec', 'Technical Details section'] },
+            ]
+          },
+          {
+            label: 'Authentication', nodes: [
+              { id: 'B1', lbl: 'Login page', desc: '4 sign-in options: Microsoft, Google, Apple, Email OTP', actor: 'broker', type: 'screen', goal: 'Broker selects their preferred method to authenticate', elems: ['Microsoft / Google / Apple cards', 'Email OTP option', 'Invite-only notice', 'Language EN/AR toggle'], cov: ['Login page spec', 'All 4 login types from table'] },
+              { id: 'B1a', lbl: 'OTP verification', desc: '6-digit code entry, auto-advance boxes, 2:47 countdown timer', actor: 'broker', type: 'decision', goal: 'Verify broker identity via email verification code', elems: ['6 OTP input boxes (48×56px)', 'Countdown timer IBM Plex Mono', 'Resend link after countdown', 'Auto-advance on input'], cov: ['Sign in with email spec'] },
+              { id: '—', lbl: 'License validity check', desc: 'System checks if broker license is active, expired, or blocked', actor: 'system', type: 'dec', goal: 'Gate access based on license status before showing dashboard', elems: ['Expiry date validation', 'Status check: blocked / on hold / legal', 'Automatic redirect logic'], cov: ['Portal Accessibility spec', 'Rules section item 8'] },
+            ]
+          },
+          {
+            label: 'Access & renewal', nodes: [
+              { id: 'B1b', lbl: 'Expired license popup', desc: 'Non-dismissible modal — expiry date shown — Renew CTA required', actor: 'system', type: 'blk', goal: 'Prevent expired broker from bypassing license renewal', elems: ['Sunrise warning icon (large)', 'Expiry date prominent (IBM Plex)', 'Renew my license button (rose-gold)', 'Contact support text link'], cov: ['Login Attempt with Expired License spec'] },
+              { id: 'B1c', lbl: 'License renewal', desc: 'Upload new license + set expiry date + submit for GIG approval', actor: 'broker', type: 'screen', goal: 'Broker submits renewal request to regain portal access', elems: ['3-step stepper: upload / review / submitted', 'Multi-file upload (mandatory)', 'Future-only date picker', 'Approval workflow trigger', 'Timeline: submitted / reviewing / approved'], cov: ['License Renewal Process full spec', 'All 6 renewal steps'] },
+              { id: 'B2', lbl: 'Dashboard access', desc: '"Relationship is Wealth" — KPIs, charts, 6 LOB quick-issue tiles', actor: 'broker', type: 'suc', goal: 'Broker lands on their performance hub and selects a product to issue', elems: ['4 personal KPI cards (IBM Plex Mono)', 'Policy mix donut chart (LOB token colors)', 'Monthly volume bar chart', '6 LOB quick-access tiles with issue CTA', 'Commission summary (rose-gold)'], cov: ['Broker Portal dashboard spec', 'Dashboard feature from doc'] },
+            ]
+          },
+          {
+            label: 'Policy issuance', nodes: [
+              { id: 'T1–T5', lbl: 'Travel insurance flow', desc: '5 steps: trip details → traveler OCR → review & price → payment → confirm', actor: 'broker', type: 'screen', goal: 'Broker issues a travel policy for their client from start to confirmation', elems: ['Coverage & destination dropdown (7 options, 39 Schengen countries)', 'OCR passport scan or manual entry', 'Real-time premium + agent commission (rose-gold)', 'Credit (link to customer) or Debit (instant) payment', 'Dual email: GIG internal + customer policy PDF'], cov: ['Travel Details tab spec full', 'All 15 traveler field validations', 'Agent Commissions spec'] },
+              { id: 'M1–M8', lbl: 'Motor insurance flow', desc: '8 steps: vehicle OCR → customer → accidents → coverage → calculate → video → GIG approval → done', actor: 'broker', type: 'dec', goal: 'Broker issues motor policy — requires GIG video review before issuance', elems: ['Dual OCR upload (vehicle license front + back)', 'Accident history auto-check (JOIF API)', 'Coverage selection with live premium impact', 'Vehicle inspection video upload (MP4/MOV)', 'GIG approval engine review'], cov: ['Motor Insurance full spec', '8 steps documented', 'Video Approval by GIG'] },
+              { id: '—', lbl: 'Policy confirmed & delivered', desc: 'PDF auto-sent to customer (travel) or agent delivers after GIG approval (motor)', actor: 'system', type: 'tpt', tp: { c: C.sea, lb: 'Email to customer / agent' }, goal: 'Customer receives their policy document via email', elems: ['Policy schedule PDF attachment', 'Customer bilingual email (EN/AR)', 'GIG internal team notification', 'Policy number shown (IBM Plex Mono)'], cov: ['Email notifications section', 'Both email templates from doc'] },
+            ]
+          },
+          {
+            label: 'Ongoing management', nodes: [
+              { id: 'B3', lbl: 'My policies', desc: 'Full portfolio — LOB tabs, card/table toggle, 5-tab policy detail view', actor: 'broker', type: 'screen', goal: 'Broker reviews and manages all issued and active policies', elems: ['LOB filter tabs with token colors', 'Card grid + table list view toggle', 'Policy card: ID, customer, amount, commission', '5-tab detail: policy / customer / trip / payment / documents'], cov: ['My policies page spec', 'Policy detail fields table from doc'] },
+              { id: 'B4', lbl: 'Statement of account', desc: 'Commission ledger, transaction history, export to Excel', actor: 'broker', type: 'screen', goal: 'Broker tracks all financial transactions and earned commissions', elems: ['Indigo gradient summary banner (4 KPIs)', 'Dense transaction table with footer totals', 'Commission in seafoam (IBM Plex Mono)', 'Export Excel button (prominent)'], cov: ['Statement of account tab from doc'] },
+              { id: 'B5', lbl: 'Sub-broker management', desc: 'Add, edit, deactivate team members — LOBs inherited from main account', actor: 'broker', type: 'screen', goal: 'Broker manages their sub-broker team access and assignments', elems: ['Sub-broker table with status badges', 'Inherited license / LOBs (readonly)', 'Add / Edit modal with Jordanian mobile validation', 'Deactivate toggle'], cov: ['Manage sub brokers spec', 'Validation table exactly'] },
+              { id: 'B6', lbl: 'Notifications', desc: 'License expiry alerts, approval updates, system messages grouped by date', actor: 'broker', type: 'screen', tp: { c: C.sun, lb: 'License expiry alert' }, goal: 'Broker stays informed of critical license and approval events', elems: ['Timeline grouped: today / yesterday / earlier', 'Priority-colored icons (expiry=red, approval=blue)', 'Unread indicator + action link to relevant screen', 'Mark all read button', 'Empty state: all caught up'], cov: ['Notification Center full spec', 'All acceptance criteria'] },
+            ]
+          },
+        ]
+      },
+      admin: {
+        stats: [10, 5, 2, 4],
+        phases: [
+          {
+            label: 'Authentication', nodes: [
+              { id: 'A1', lbl: 'Admin login', desc: 'Active Directory SSO — Microsoft account only, restricted to GIG employees', actor: 'admin', type: 'screen', goal: 'GIG employee securely accesses the admin portal via AD credentials', elems: ['Deep indigo gradient + Gulf geometric pattern', 'Microsoft SSO button (full width)', 'No self-registration — AD only', 'Security notice: GIG employees only', 'Language EN/AR toggle'], cov: ['Portal Accessibility section', 'Active Directory authentication'] },
+            ]
+          },
+          {
+            label: 'User & role setup', nodes: [
+              { id: 'A3', lbl: 'Manage roles', desc: 'View all roles and assigned GIG users — toggle status — create new', actor: 'admin', type: 'screen', goal: 'Admin understands who has what access across the admin portal', elems: ['Two tabs: GIG Users + Roles & Permissions', 'GIG Users table with role badges', 'Roles table with status toggles', 'Add User and Create Role CTAs'], cov: ['Roles and Permissions section full'] },
+              { id: 'A3a', lbl: 'Add GIG user', desc: 'AD autocomplete → auto-fills name, email, department → assign role', actor: 'admin', type: 'screen', goal: 'Admin grants portal access to a GIG employee in one step', elems: ['Active Directory search autocomplete', 'Auto-populated readonly fields', 'Role assignment dropdown', 'Only active AD users shown'], cov: ['Add new User (GIG User) spec'] },
+              { id: 'A3b', lbl: 'Create / edit role', desc: 'EN/AR role name, full permissions matrix grid, assign active users', actor: 'admin', type: 'screen', goal: 'Admin defines precisely what screens and actions each role can access', elems: ['Role Name EN (English only) + AR (Arabic only)', 'Permissions matrix: screen / sub-screen / Read / Write', 'Select All toggles per row', 'Multi-user picker with avatar chips'], cov: ['Add new role & permissions spec', 'Validation table exactly'] },
+            ]
+          },
+          {
+            label: 'Broker management', nodes: [
+              { id: 'A4', lbl: 'Manage brokers & agents', desc: 'Full grid — filter by status, LOB, invite status — color-coded expiry rows', actor: 'admin', type: 'screen', goal: 'Admin oversees all broker and agent accounts with actions on each', elems: ['Advanced filter bar (status, LOB, invite, date)', 'Expiring ≤30 days: rose-gold row tint', 'Expired: sunrise row tint', '6 action icons: View / Edit / Role / LOB / Invite / Deactivate'], cov: ['Manage Brokers/Agents full spec', 'All 6 action functions'] },
+              { id: 'A4b', lbl: 'Edit broker', desc: 'Set license expiry + valid date, assign CBJ LOBs, upload license docs', actor: 'admin', type: 'screen', goal: 'Admin configures the broker\'s license and line-of-business access', elems: ['Future-only date picker (mandatory)', 'CBJ Licenses multi-select (at least 1 required)', 'Multi-file upload (mandatory)', 'Commission: read-only from ESKA'], cov: ['Edit Broker & agent spec', 'Validation table from doc'] },
+              { id: 'A4d', lbl: 'Send invitation', desc: 'Bilingual email preview → 72hr link → automatic LOB role creation', actor: 'admin', type: 'tpt', tp: { c: C.ind, lb: 'Invitation email triggered' }, goal: 'Admin onboards the broker so they can login and issue policies', elems: ['Broker summary card (name, email, LOBs)', 'EN/AR preview toggle', 'Re-invite: deactivates previous link', 'System auto-creates LOB role on send'], cov: ['Send Invitation spec', 'Invitation email template'] },
+            ]
+          },
+          {
+            label: 'Monitoring', nodes: [
+              { id: 'A2', lbl: 'Admin dashboard', desc: 'KPI cards, status donut, LOB distribution, expiry alerts, performance table', actor: 'admin', type: 'screen', goal: 'Admin monitors all broker activity and portfolio health in real time', elems: ['4 KPI cards (total brokers, active agents, expiring, pending)', 'Status donut using GIG status token colors', 'LOB bar chart using LOB token colors', 'License expiry alerts list (≤30 days)', 'Broker performance table (sortable)'], cov: ['Dashboard feature full spec', 'All 7 dashboard widgets'] },
+              { id: 'A5', lbl: 'Audit trail', desc: 'Timestamped action log — expandable before/after diff — color-coded by action type', actor: 'admin', type: 'screen', goal: 'Admin maintains accountability by reviewing all portal activity', elems: ['Timestamp IBM Plex Mono', 'Color-coded pills: Create/Edit/Delete/Login/Approve/Reject', 'Expandable rows: before + after values', 'Date range + action type + user filters'], cov: ['Audit trail feature spec'] },
+            ]
+          },
+          {
+            label: 'Approvals', nodes: [
+              { id: 'A6', lbl: 'Approval engine', desc: 'Video review for motor policies — approve or reject with reason — auto-email on decision', actor: 'gig', type: 'dec', goal: 'GIG validates vehicle condition via video before issuing motor policy', elems: ['Pending / Approved / Rejected filter tabs', 'Video player (left panel)', 'Policy details: vehicle, customer, coverage, accidents (right)', 'Approve button (seafoam) / Reject button (sunrise) with reason textarea'], cov: ['Video Approval by GIG spec', 'Motor Step 12'] },
+              { id: '—', lbl: 'Decision notification', desc: 'If approved: policy emailed to agent. If rejected: broker resubmits video.', actor: 'system', type: 'tpt', tp: { c: C.sea, lb: 'Email to agent on decision' }, goal: 'Broker receives outcome and either delivers policy or resubmits', elems: ['Policy schedule email to agent', 'Broker CC on approval email', 'Rejection reason displayed in M7 screen', 'Resubmit video option on rejection'], cov: ['Motor issuance confirmation spec'] },
+            ]
+          },
+        ]
+      },
+      travel: {
+        stats: [5, 5, 2, 4],
+        phases: [
+          {
+            label: 'Trip details', nodes: [
+              { id: 'T1', lbl: 'Trip details', desc: 'Policy type, coverage (7 options), destination (39 Schengen countries), dates, promo code', actor: 'broker', type: 'screen', goal: 'Broker defines the trip parameters that determine pricing and eligibility', elems: ['Policy Type: Individual / Family segmented control', 'Coverage dropdown (Schengen VISA, Worldwide Gold, Platinum, Elite, Middle East...)', 'Destination filtered by coverage type', 'Start date: not past, max 6 months ahead', 'Extra days (88/273/638 depending on period)', 'Promo code + Apply button'], cov: ['Travel Details tab spec full', 'All extra days rules from doc'] },
+              { id: '—', lbl: 'Business rules applied', desc: 'Extra days disabled for Schengen, family only for eligible coverages, destination filtered', actor: 'system', type: 'dec', goal: 'System enforces underwriting rules automatically without broker needing to know them', elems: ['Schengen VISA → extra days shaded/disabled', 'Period < 6 months → extra days disabled', 'Family option only for Gold/Platinum/Silver/Middle East', 'Destination list filtered by coverage selection'], cov: ['General travel rules from doc'] },
+            ]
+          },
+          {
+            label: 'Traveler info', nodes: [
+              { id: 'T2', lbl: 'Traveler information', desc: 'Manual entry or OCR passport scan — 15 fields with full validation', actor: 'broker', type: 'screen', goal: 'Broker enters or scans all required traveler identity and travel document data', elems: ['Manual entry vs passport OCR scan toggle', 'OCR: upload → extract → review → confirm', '4-part EN name fields (first, second, third, last)', 'AR name fields (mandatory if Jordanian)', 'DOB: Self ≥18, Spouse 18-65, Child 0-18', 'Passport expiry: min 6 months from today', 'Passport number: 7-8 chars if JO, max 15 otherwise', 'Family: Add Spouse / Add Child (max 4) accordions'], cov: ['Traveler Details fields table exactly', 'All 15 field validations from spec'] },
+              { id: '—', lbl: 'Inline validation', desc: 'All fields validated in real time — Next disabled until all pass', actor: 'system', type: 'dec', goal: 'Prevent errors at submission by catching issues field-by-field', elems: ['Red border + error message on violation', 'Friendly messages: "Passport must be valid for at least 6 months"', 'DOB age rule enforcement per relation', 'Next button disabled until all required fields valid'], cov: ['Validation rules from spec', 'General travel rules'] },
+            ]
+          },
+          {
+            label: 'Review & price', nodes: [
+              { id: 'T3', lbl: 'Review & price', desc: 'Trip summary (editable) + premium breakdown + agent commission + payment method', actor: 'broker', type: 'screen', goal: 'Broker reviews all details and sees exactly what the policy costs and earns', elems: ['Trip summary card with Edit link back to T1', 'Price breakdown: base / promo discount / tax / total', 'Total in IBM Plex Mono (rose-gold, large)', 'Agent commission prominently in seafoam', 'Credit: link sent to customer mobile + email', 'Debit: instant deduction from broker account', 'Terms checkbox + Issue Policy button (disabled until checked)'], cov: ['Calculate Price and Review screen', 'Agent Commissions spec fully'] },
+            ]
+          },
+          {
+            label: 'Payment', nodes: [
+              { id: 'T4', lbl: 'Payment processing', desc: 'Credit: 4-state status tracker. Debit: instant deduction and auto-advance.', actor: 'broker', type: 'dec', goal: 'Payment is collected from customer (credit) or broker account (debit)', elems: ['Credit: "Payment link sent to +962-7X-XXX"', '4-state tracker: Sent / Viewed / Paid / Issued', 'Debit: processing animation → auto-advance to T5'], cov: ['Credit and Debit payment options'] },
+              { id: '—', lbl: 'Customer notification', desc: 'Payment link (credit) or policy PDF (debit) sent to customer mobile + email', actor: 'system', type: 'tpt', tp: { c: C.sea, lb: 'Email to customer' }, goal: 'Customer receives what they need to pay or their confirmed policy', elems: ['Payment link: VISA integration, mobile + email', 'Policy PDF: bilingual schedule attached (debit)', 'Customer experience: transparent delivery'], cov: ['Email notifications section'] },
+            ]
+          },
+          {
+            label: 'Confirmation', nodes: [
+              { id: 'T5', lbl: 'Policy confirmed', desc: 'Animated checkmark, policy number, dual email previews, download PDF', actor: 'system', type: 'suc', goal: 'Broker has confirmation and customer has received their policy', elems: ['Seafoam SVG checkmark draw-on animation', 'Policy number IBM Plex Mono (large)', 'GIG internal email preview (bilingual)', 'Customer email preview with PDF attachment', 'Download Policy PDF button', 'Issue Another Policy CTA'], cov: ['Email notifications section', 'Both email templates from doc'] },
+              { id: '—', lbl: 'Dual emails sent', desc: 'GIG Customer Experience Team notified + customer gets policy schedule PDF', actor: 'system', type: 'tpt', tp: { c: C.rg, lb: 'Internal + customer emails' }, goal: 'GIG team is informed and customer has their travel policy', elems: ['GIG CE Team: customer details + policy amount', 'Customer: policy schedule PDF + coverage guide link', 'Both emails in English and Arabic'], cov: ['Email notifications from doc (page 15)'] },
+            ]
+          },
+        ]
+      },
+      motor: {
+        stats: [8, 8, 3, 3],
+        phases: [
+          {
+            label: 'Vehicle', nodes: [
+              { id: 'M1', lbl: 'Vehicle details', desc: 'Front + back license upload, OCR extraction, market value range, ownership check', actor: 'broker', type: 'screen', goal: 'Broker captures vehicle identity via OCR and confirms eligibility', elems: ['Dual upload zones: front + back of license', 'OCR: extract → auto-populate → review → confirm', 'Plate, chassis, make, model, year, reg expiry', 'Market value min–max range from core system', 'Sum Insured input (validated: between min and max)', 'Ownership: Yes (JOIF match required) / No (proceed with notice)'], cov: ['Vehicle & Driver Documentation spec', 'Rule 1 & Rule 2 from Motor spec'] },
+              { id: '—', lbl: 'Eligibility rules check', desc: 'Vehicle age ≤10 years, no restricted makes, code not 70/50/81, reg expiry valid', actor: 'system', type: 'dec', goal: 'System blocks ineligible vehicles before wasting broker time', elems: ['Vehicle ≤10 years manufacture (from current year)', 'No Chinese brands without official Jordanian dealership', 'Not sports car or delivery/app/rental vehicle', 'Not code 70, 50 or 81', 'Registration expiry ≤1 month in future or already expired'], cov: ['Rule 1: Cars that cannot be insured', 'Business Rules Motor spec'] },
+            ]
+          },
+          {
+            label: 'Customer', nodes: [
+              { id: 'M2', lbl: 'Customer details', desc: 'Driving license OCR front + back, ESKA data retrieval, age ≥24, corporate option', actor: 'broker', type: 'screen', goal: 'Broker captures customer identity and driver eligibility', elems: ['Driving license OCR: front + back upload', 'ESKA auto-retrieval if national ID exists in system', '4-part name EN + AR (mandatory if Jordanian)', 'Date of birth: must be ≥24 years old (driver age rule)', 'Accounted-For toggle: Same Customer vs Corporate', 'Corporate: KINZ API validation + OTP + registration form'], cov: ['Customer Information Entry spec', 'Corporate Customer Registration user story'] },
+            ]
+          },
+          {
+            label: 'Accident check', nodes: [
+              { id: 'M3', lbl: 'Accident history', desc: 'Auto-check via JOIF — surcharge calc — 3 blocking rules enforced', actor: 'system', type: 'dec', goal: 'System assesses risk from accident history before coverage selection', elems: ['Radar animation while checking (cannot skip)', 'No accidents: seafoam banner — proceed', 'At-fault / shared accident: +15% per accident on OD premium', 'Non-fault accident: +5% per accident on OD premium', 'BLOCKING: ≥6 vehicle accidents → cannot insure', 'BLOCKING: ≥7 damaged areas → cannot insure', 'BLOCKING: non-custom vehicle → cannot insure'], cov: ['Accident History Check spec', 'Rule 2 accident criteria exactly'] },
+            ]
+          },
+          {
+            label: 'Coverage', nodes: [
+              { id: 'M4', lbl: 'Coverage selection', desc: 'Mandatory coverages locked + optional grid with live +JD impact badges', actor: 'broker', type: 'screen', goal: 'Broker selects the coverage options appropriate for this vehicle and customer', elems: ['Mandatory section: Third Party Liability (locked, cannot deselect)', 'Optional coverage cards: checkbox + name + description + +JD badge', 'Coverages from ESKA system (dynamic)', 'Running total updater: "additional coverages add JD X.XXX"'], cov: ['Coverage Selection spec from doc'] },
+            ]
+          },
+          {
+            label: 'Calculate', nodes: [
+              { id: 'M5', lbl: 'Calculate & quote', desc: 'Full premium breakdown with surcharges, commission in rose-gold, save as draft', actor: 'system', type: 'screen', goal: 'Broker sees the final premium and decides whether to proceed or save for later', elems: ['Calculation animation (indigo spinner)', 'Third Party + Own Damage breakdown', 'Accident surcharge line (sunrise color)', 'Total Payable: IBM Plex Mono large (indigo)', 'Agent Commission: IBM Plex Mono (rose-gold)', 'Save as Draft → My Policies / Proceed → Video upload'], cov: ['Calculation spec', 'Save quote feature from doc'] },
+            ]
+          },
+          {
+            label: 'Video upload', nodes: [
+              { id: 'M6', lbl: 'Vehicle video upload', desc: 'Mandatory MP4/MOV inspection video, max 5MB, receipt optional, payment method', actor: 'broker', type: 'screen', goal: 'Broker documents current vehicle condition for GIG underwriting review', elems: ['Large video upload zone (mandatory)', 'Format: MP4 / MOV, max 5MB', 'Upload progress bar', 'Receipt upload (optional): JPG/PNG/PDF, max 5MB', 'Payment method: Credit or Debit selection'], cov: ['Vehicle Video Upload spec', 'Receipt Upload spec'] },
+              { id: '—', lbl: 'Submitted to GIG', desc: 'Policy transaction recorded in portal, video routed to A6 approval engine', actor: 'system', type: 'tpt', tp: { c: C.oce, lb: 'GIG review triggered' }, goal: 'System creates the motor policy record and notifies GIG team for review', elems: ['Transaction recorded: broker can see in My Policies as "In Progress"', 'Video routed to Admin A6 Approval Engine', 'Broker can return later to check status'], cov: ['Video Approval by GIG spec'] },
+            ]
+          },
+          {
+            label: 'GIG approval', nodes: [
+              { id: 'A6', lbl: 'Video review (GIG)', desc: 'GIG reviews video + policy details + accident history — approve or reject', actor: 'gig', type: 'dec', goal: 'GIG team validates vehicle condition before authorizing policy issuance', elems: ['Video player (left panel, full controls)', 'Vehicle: plate, chassis, make, model, year, sum insured', 'Customer: name, ID, age, license expiry', 'Accident history summary with surcharge impact', 'Approve (seafoam LG button) / Reject (sunrise + reason textarea)'], cov: ['Video Approval by GIG spec', 'Approval Engine A6 screen'] },
+              { id: 'M7', lbl: 'Awaiting approval', desc: '4-state animated tracker: submitted → under review → approved → issued', actor: 'broker', type: 'screen', goal: 'Broker monitors real-time status while GIG reviews the motor policy', elems: ['4-state animated status tracker', 'Policy readonly summary card', 'Under Review state: pulse animation', 'Rejected state variant: shows reason + Resubmit Video button'], cov: ['Motor Step 7: Awaiting Approval'] },
+            ]
+          },
+          {
+            label: 'Confirmed', nodes: [
+              { id: 'M8', lbl: 'Motor policy confirmed', desc: 'Policy issued after GIG approval — agent delivers PDF to customer', actor: 'system', type: 'suc', goal: 'Motor policy is officially issued — broker delivers the document to their client', elems: ['Seafoam checkmark animation', 'Motor policy number IBM Plex Mono', 'Agent delivery notice: "deliver to customer"', 'Download Policy PDF button', 'View All Policies link'], cov: ['Motor issuance confirmation spec'] },
+              { id: '—', lbl: 'Agent notified', desc: 'Policy PDF emailed to agent — broker is responsible for customer delivery', actor: 'system', type: 'tpt', tp: { c: C.sea, lb: 'Email to agent' }, goal: 'Broker receives the policy and delivers it to their client', elems: ['Policy schedule emailed to issuing agent', 'Policy includes full coverage details', 'Agent responsible for physical delivery to customer'], cov: ['Video Approval spec — agent delivery responsibility'] },
+            ]
+          },
+        ]
+      }
+    };
+
+    function renderJ(jData, cid) {
+      const cont = document.getElementById(cid);
+      if (!cont) return;
+      cont.innerHTML = '';
+      jData.phases.forEach((ph, pi) => {
+        if (pi > 0) {
+          const ac = document.createElement('div');
+          ac.className = 'arrcol';
+          ac.innerHTML = '<div class="arr"><div class="arrl"></div><div class="arrh"></div></div>';
+          cont.appendChild(ac);
+        }
+        const pc = PC[pi] || PC[0];
+        const phDiv = document.createElement('div');
+        phDiv.className = 'ph';
+        phDiv.innerHTML = `<div class="ph-hdr" style="background:${pc.bg}"><div class="ph-num" style="background:${pc.nb}">${pi + 1}</div><div class="ph-name" style="color:${pc.tc}">${ph.label}</div></div><div class="ph-body" id="pb-${cid}-${pi}"></div>`;
+        cont.appendChild(phDiv);
+        const body = phDiv.querySelector('.ph-body');
+        ph.nodes.forEach((nd, ni) => {
+          if (ni > 0) { const vc = document.createElement('div'); vc.className = 'vc'; vc.innerHTML = '<div class="vcl"></div>'; body.appendChild(vc); }
+          const ac = AC[nd.actor] || AC.system;
+          let cls = 'nd';
+          if (nd.type === 'dec') cls += ' dec';
+          if (nd.type === 'tpt') cls += ' tpt';
+          if (nd.type === 'suc') cls += ' suc';
+          if (nd.type === 'blk') cls += ' blk';
+          const nk = `${cid}-${pi}-${ni}`;
+          const ndDiv = document.createElement('div');
+          ndDiv.className = cls;
+          ndDiv.dataset.k = nk;
+          ndDiv.onclick = () => showDP(nd, nk);
+          let tpH = '';
+          if (nd.tp) tpH = `<div class="tp"><div class="tpdot" style="background:${nd.tp.c}"></div>${nd.tp.lb}</div>`;
+          ndDiv.innerHTML = `<div class="act" style="background:${ac.bg};color:${ac.tc}"><div class="adot" style="background:${ac.dc}"></div>${ac.lb}</div><div class="nid">${nd.id}</div><div class="nlbl">${nd.lbl}</div><div class="ndesc">${nd.desc}</div>${tpH}`;
+          body.appendChild(ndDiv);
+        });
+      });
+    }
+
+    let curKey = null;
+    function showDP(nd, key) {
+      if (curKey) { const p = document.querySelector(`.nd[data-k="${curKey}"]`); if (p) p.classList.remove('sel'); }
+      const el = document.querySelector(`.nd[data-k="${key}"]`);
+      if (el) el.classList.add('sel');
+      curKey = key;
+      const ac = AC[nd.actor] || AC.system;
+      document.getElementById('dpt').textContent = `${nd.id} · ${nd.lbl}`;
+      document.getElementById('dps').textContent = nd.desc;
+      document.getElementById('dpg').innerHTML = `
+    <div>
+      <div class="dp-lbl">Screen elements</div>
+      ${(nd.elems || []).map(e => `<div class="dp-i">${e}</div>`).join('')}
+    </div>
+    <div>
+      <div class="dp-lbl">User goal at this step</div>
+      <div class="goal-block" style="border-color:${ac.dc}">${nd.goal}</div>
+      ${nd.tp ? `<div class="dp-lbl" style="margin-top:8px">Touch point</div><div class="dp-i" style="color:${nd.tp.c}">${nd.tp.lb} triggered at this step</div>` : ''}
+    </div>
+    <div>
+      <div class="dp-lbl">Requirements coverage</div>
+      ${(nd.cov || []).map(c => `<div class="dp-i">${c}</div>`).join('')}
+    </div>`;
+      const dp = document.getElementById('dp');
+      dp.classList.add('open');
+      setTimeout(() => dp.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    }
+    function closeDP() {
+      if (curKey) { const p = document.querySelector(`.nd[data-k="${curKey}"]`); if (p) p.classList.remove('sel'); curKey = null; }
+      document.getElementById('dp').classList.remove('open');
+    }
+    function setJ(id, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+      el.classList.add('on');
+      document.querySelectorAll('.jc').forEach(j => j.classList.remove('on'));
+      document.getElementById('jc-' + id).classList.add('on');
+      const s = JD[id].stats;
+      ['sn1', 'sn2', 'sn3', 'sn4'].forEach((sid, i) => { document.getElementById(sid).textContent = s[i]; });
+      closeDP();
+    }
+    ['broker', 'admin', 'travel', 'motor'].forEach(id => renderJ(JD[id], 'jmap-' + id));
+  </script>
+  </body>
+
+</html>
